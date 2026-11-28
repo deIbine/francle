@@ -30,6 +30,7 @@ Les leçons à retenir de chaque phase sont rassemblées dans [lecons.md](lecons
 | 18 | La passe de vérification (minuit, résultats, bulles, accessibilité) | ✅ Fait (PR #60) |
 | 19 | La carte de fin après le bonus | ✅ Fait (PR #61) |
 | 20 | Les corrections de la passe du 9 novembre | ✅ Fait (PR #63) |
+| 20.1 | Le gratin dauphinois pour l'Auvergne-Rhône-Alpes | ✅ Fait (PR #64) |
 
 ---
 
@@ -1163,3 +1164,20 @@ Déjà bons, rien à faire : le choix de la langue (un sous-menu, nom accessible
   (le défaut relevé sur le web) : à peser.
 - **L'espace insécable dans la saisie** : `RegionFr.simplifier` (`RegionFr.java:317`) : `[\s\p{Z}]` au lieu de `\s`,
   et les apostrophes ‘ ʼ et les tirets ‑ – avec ’. Un cas de plus dans le test paramétré de `RegionFrTest`.
+
+---
+
+## Phase 20.1 : le gratin dauphinois pour l'Auvergne-Rhône-Alpes ✅
+
+**Faite le 28 novembre 2026**, en une PR (deIbine/francle#64), étiquette `phase-20.1`. Une retouche des données, à
+la demande de l'utilisateur : l'indice culinaire de l'Auvergne-Rhône-Alpes passe du coq au vin au **gratin
+dauphinois** (en anglais : « gratin dauphinois »), dans `RegionFr` et dans [indices.md](indices.md). 513 tests,
+aucun nouveau.
+
+- **Le même plat que Rhône-Alpes** : l'ancienne région avait déjà le gratin dauphinois. Les deux ont maintenant le
+  même plat, comme elles ont déjà le même monument (le mont Blanc).
+- **L'archive** : `archive/projet-universitaire/main.java` garde le coq au vin, trace de l'ancien projet.
+- **Le nom de l'étiquette** : `phase-20.1` nomme cette retouche, pas le point 20.1 de la phase 20 (« Une question
+  avant Passer »), qui fait partie de l'étiquette `phase-20`.
+- **La fusion** : la protection de `main` demande une approbation ; la PR a été fusionnée en mode admin (choix de
+  l'utilisateur), la CI passée.
