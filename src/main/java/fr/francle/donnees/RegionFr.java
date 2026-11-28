@@ -55,7 +55,7 @@ public enum RegionFr {
             Texte.pareil("Victor Hugo"), "Dijon",
             new Texte("les Hospices de Beaune", "the Hospices de Beaune"), "bourgogne-franche-comte.png"),
     AUVERGNE_RHONE_ALPES(Texte.pareil("Auvergne-Rhône-Alpes"), 45.764043, 4.835659, Epoque.NOUVELLE, Zone.METROPOLE, 69711,
-            new Texte("le coq au vin", "coq au vin"),
+            new Texte("le gratin dauphinois", "gratin dauphinois"),
             Texte.pareil("Jean Moulin"), "Lyon",
             new Texte("le mont Blanc", "Mont Blanc"), "auvergne-rhone-alpes.png"),
     NOUVELLE_AQUITAINE(Texte.pareil("Nouvelle-Aquitaine"), 44.837789, -0.57918, Epoque.NOUVELLE, Zone.METROPOLE, 84060,
