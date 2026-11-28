@@ -22,7 +22,7 @@ Les noms des régions et les indices existent aussi en anglais : ils sont écrit
 | Nouvelle-Aquitaine | Huîtres du Bassin d'Arcachon | Bordeaux | Montaigne (né au château de Montaigne, en Dordogne) | 84 060 | La dune du Pilat |
 | Occitanie | Confit de canard | Toulouse | Jean Jaurès | 72 724 | La cité de Carcassonne |
 | Provence-Alpes-Côte d'Azur | Bouillabaisse / Ratatouille | Marseille | Fernandel | 31 400 | Le palais des Papes d'Avignon |
-| Auvergne-Rhône-Alpes | Coq au vin | Lyon | Jean Moulin | 69 711 | Le mont Blanc |
+| Auvergne-Rhône-Alpes | Gratin dauphinois | Lyon | Jean Moulin | 69 711 | Le mont Blanc |
 | Bourgogne-Franche-Comté | Bœuf bourguignon | Dijon | Victor Hugo | 47 784 | Les Hospices de Beaune |
 | Grand Est | Choucroute garnie / Quiche lorraine | Strasbourg | Paul Verlaine | 57 433 | La cathédrale de Reims |
 | Centre-Val de Loire | Tarte Tatin | Orléans | Jeanne d'Arc | 39 151 | Le château de Chambord |
