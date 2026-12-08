@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.util.List;
 import javax.accessibility.AccessibleContext;
@@ -70,5 +71,11 @@ class FenetreStatistiquesTest {
         assertEquals(AccessibleRole.LABEL, contexte.getAccessibleRole());
         assertTrue(contexte.getAccessibleDescription().startsWith("1 essai : 1 victoire. 2 essais : 2 victoires (la partie du jour)."),
                 contexte.getAccessibleDescription());
+    }
+
+    @Test
+    @DisplayName("Le nombre blanc se lit sur le gris des barres : au moins 4,5:1, comme tout texte")
+    void grisDesBarres() {
+        assertTrue(Contraste.rapport(Color.WHITE, FenetreStatistiques.Repartition.GRIS) >= 4.5);
     }
 }

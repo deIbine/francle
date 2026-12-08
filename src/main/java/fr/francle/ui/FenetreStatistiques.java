@@ -142,10 +142,12 @@ final class FenetreStatistiques {
     le composant (affichage, fenêtre redimensionnée…) : on n'y fait que dessiner, à partir des données, jamais
     autre chose. Les tailles sont calculées à partir de getWidth() et getHeight() : le dessin suit la taille réelle.
      */
-    private static final class Repartition extends JComponent {
+    static final class Repartition extends JComponent {
 
         private static final int HAUTEUR_LIGNE = 26;
-        private static final Color GRIS = new Color(0x787C7E);
+        // le gris des barres, sous un nombre écrit en blanc : 4,85:1, au-dessus des 4,5:1 d'un texte (le gris de
+        // Wordle, #787C7E, d'avant la phase 21, n'en faisait que 4,21)
+        static final Color GRIS = new Color(0x6E7275);
 
         private final List<Integer> valeurs;
         private final int enValeur;      // l'indice de la barre mise en valeur, ou -1

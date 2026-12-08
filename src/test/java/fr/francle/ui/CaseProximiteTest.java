@@ -46,13 +46,12 @@ class CaseProximiteTest {
     }
 
     @Test
-    @DisplayName("Le texte se lit sur toute la pastille : foncé sur le dégradé, blanc sur le vert")
+    @DisplayName("Le texte foncé se lit sur toute la pastille : le dégradé et le vert de la réponse")
     void contraste() {
-        // le texte foncé sur la pastille la plus foncée du dégradé : 4,68:1, au-dessus des 4,5:1 demandés pour un texte
+        // sur la pastille la plus foncée du dégradé : 4,68:1, au-dessus des 4,5:1 demandés pour un texte
         assertTrue(Contraste.rapport(CaseProximite.TEXTE, CarteFin.degrade(100)) >= 4.5);
         assertTrue(Contraste.rapport(CaseProximite.TEXTE, CarteFin.degrade(0)) >= 4.5);
-        // le blanc sur le vert : 3,37:1 seulement. Assez pour un texte gras de grande taille, pas pour celui du
-        // tableau (noté pour plus tard dans la feuille de route) : le test garde au moins ce niveau
-        assertTrue(Contraste.rapport(CaseProximite.TEXTE_TROUVE, CarteFin.TROUVEE) >= 3);
+        // sur le vert : 4,83:1 (le blanc d'avant la phase 21 n'y faisait que 3,37:1)
+        assertTrue(Contraste.rapport(CaseProximite.TEXTE, CarteFin.TROUVEE) >= 4.5);
     }
 }
