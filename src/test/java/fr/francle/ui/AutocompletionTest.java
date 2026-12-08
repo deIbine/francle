@@ -13,6 +13,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.util.List;
 import javax.swing.JList;
 import javax.swing.JRootPane;
@@ -87,9 +88,17 @@ class AutocompletionTest {
         liste.setSize(liste.getPreferredSize());
         Rectangle ligne = liste.getCellBounds(1, 1);
 
-        // seulement l'appui : si la souris bouge avant le relâchement, Swing n'envoie jamais de MOUSE_CLICKED
-        liste.dispatchEvent(new MouseEvent(liste, MouseEvent.MOUSE_PRESSED, 0, 0,
-                ligne.x + 2, ligne.y + 2, 1, false, MouseEvent.BUTTON1));
+        // seulement l'appui : si la souris bouge avant le relâchement, Swing n'envoie jamais de MOUSE_CLICKED. Sans
+        // écran (la CI), il faut donner soi-même la position à l'écran (xAbs, yAbs) : sinon le constructeur la demande
+        // au système, et lève une HeadlessException. L'appui va droit à l'écouteur d'Autocompletion : celui que Swing
+        // pose lui-même sur la liste (BasicListUI) demande au système la touche des raccourcis, et lève la même exception
+        MouseEvent appui = new MouseEvent(liste, MouseEvent.MOUSE_PRESSED, 0, 0,
+                ligne.x + 2, ligne.y + 2, ligne.x + 2, ligne.y + 2, 1, false, MouseEvent.BUTTON1);
+        for (MouseListener ecouteur : liste.getMouseListeners()) {
+            if (ecouteur.getClass().getName().startsWith(Autocompletion.class.getName())) {
+                ecouteur.mousePressed(appui);
+            }
+        }
 
         assertEquals("Basse-Normandie", champ.getText());
         assertFalse(autocompletion.estOuverte());
