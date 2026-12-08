@@ -76,6 +76,9 @@ class DepartementTest {
             "2a             | 2A",
             "corse du sud   | 2A",
             "1              | 01",
+            // collés d'une page web : une espace insécable, un tiret insécable
+            "29            | 29",
+            "Corse‑du‑Sud     | 2A",
             "01             | 01",
             "971            | 971",
             "territoire de belfort | 90",

@@ -279,8 +279,8 @@ public enum RegionFr {
         return mots;
     }
 
-    // ce qui sépare les mots d'un nom : espaces, tirets, apostrophes
-    private static final Pattern MOTS = Pattern.compile("[\\s\\-'’]+");
+    // ce qui sépare les mots d'un nom : espaces, tirets, apostrophes (Unicode compris, comme dans simplifier)
+    private static final Pattern MOTS = Pattern.compile("[\\s\\p{Z}\\p{Pd}'’‘\\u02BC]+");
 
     public static List<RegionFr> tirables(ModeRegions mode) {
         List<RegionFr> liste = new ArrayList<>();
@@ -311,12 +311,15 @@ public enum RegionFr {
 
     private static final int RAYON_TERRE = 6371;
 
-    // "Île-de-France " -> "iledefrance" : sans espaces, majuscules, ponctuation ni accents. \p{Punct} ne connaît que
-    // la ponctuation ASCII : on y ajoute l'apostrophe typographique (’), qu'un correcteur ou un clavier tape souvent
+    // "Île-de-France " -> "iledefrance" : sans espaces, majuscules, ponctuation ni accents. \s et \p{Punct} ne
+    // connaissent que l'ASCII : un nom collé depuis une page web ou un traitement de texte peut porter une espace
+    // insécable (« Grand Est »), un tiret insécable ou demi-cadratin (« Hauts‑de‑France »), une apostrophe
+    // typographique (’, ‘, ou ʼ, une « lettre » pour Unicode). \p{Z} : toutes les espaces Unicode ; \p{P} : toute la
+    // ponctuation Unicode, tirets et apostrophes compris
     static String simplifier(String saisie) {
-        String texte = saisie.replaceAll("\\s", "");
+        String texte = saisie.replaceAll("[\\s\\p{Z}]", "");
         texte = texte.toLowerCase();
-        texte = texte.replaceAll("[\\p{Punct}’]", "");
+        texte = texte.replaceAll("[\\p{Punct}\\p{P}\\u02BC]", "");
         texte = Normalizer.normalize(texte, Normalizer.Form.NFD);
         return ACCENTS.matcher(texte).replaceAll("");
     }
