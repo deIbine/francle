@@ -10,11 +10,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -158,6 +160,37 @@ class CarteDepartementsTest {
     }
 
     @Test
+    @DisplayName("Un département raté est rayé, un trouvé ne l'est pas : la couleur seule ne les distingue pas")
+    void ratesRayes() {
+        Bonus bonus = new Bonus(RegionFr.BRETAGNE, RegionFr.BRETAGNE.getDepartements(), Bonus.Question.CHOIX);
+        bonus.repondre(departement("29"), departement("29"));       // trouvé
+        bonus.repondre(departement("35"), departement("22"));       // raté
+        CarteDepartements carte = new CarteDepartements(d -> {});
+        carte.setSize(400, 220);
+        carte.montrer(bonus);
+        BufferedImage image = new BufferedImage(400, 220, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = image.createGraphics();
+        carte.paint(g2);
+        g2.dispose();
+
+        assertTrue(couleursSous(carte, image, departement("35")).contains(CarteDepartements.RAYURES.getRGB()));
+        assertFalse(couleursSous(carte, image, departement("29")).contains(CarteDepartements.RAYURES.getRGB()));
+    }
+
+    // les couleurs des pixels dessinés à l'intérieur de ce département
+    private static Set<Integer> couleursSous(CarteDepartements carte, BufferedImage image, Departement departement) {
+        Set<Integer> couleurs = new HashSet<>();
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                if (carte.departementSous(new Point(x, y)).equals(Optional.of(departement))) {
+                    couleurs.add(image.getRGB(x, y));
+                }
+            }
+        }
+        return couleurs;
+    }
+
+    @Test
     @DisplayName("Avant d'avoir une taille, la carte ne trouve rien (et ne plante pas)")
     void sansTaille() {
         CarteDepartements carte = new CarteDepartements(d -> {});
@@ -173,6 +206,11 @@ class CarteDepartementsTest {
         for (CarteDepartements.Palette palette : List.of(CarteDepartements.CLAIRE, CarteDepartements.SOMBRE)) {
             double rapport = Contraste.rapport(palette.demande(), palette.fond());
             assertTrue(rapport >= 3, palette + " : " + rapport);
+        }
+        // les bords des départements se voient sur leur fond : au moins 3:1 aussi (3,07 en clair, 3,10 en sombre)
+        for (CarteDepartements.Palette palette : List.of(CarteDepartements.CLAIRE, CarteDepartements.SOMBRE)) {
+            double rapport = Contraste.rapport(palette.trait(), palette.fond());
+            assertTrue(rapport >= 3, palette + " : bords " + rapport);
         }
         // le fond du thème sombre n'éblouit pas : bien moins lumineux que celui du thème clair
         assertTrue(Contraste.luminance(CarteDepartements.SOMBRE.fond())
