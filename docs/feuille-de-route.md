@@ -31,6 +31,7 @@ Les leçons à retenir de chaque phase sont rassemblées dans [lecons.md](lecons
 | 19 | La carte de fin après le bonus | ✅ Fait (PR #61) |
 | 20 | Les corrections de la passe du 9 novembre | ✅ Fait (PR #63) |
 | 20.1 | Le gratin dauphinois pour l'Auvergne-Rhône-Alpes | ✅ Fait (PR #64) |
+| 21 | La dernière passe : saisie collée, clic sur une suggestion, couleurs | ✅ Fait |
 
 ---
 
@@ -1181,3 +1182,70 @@ aucun nouveau.
   avant Passer »), qui fait partie de l'étiquette `phase-20`.
 - **La fusion** : la protection de `main` demande une approbation ; la PR a été fusionnée en mode admin (choix de
   l'utilisateur), la CI passée.
+
+---
+
+## Phase 21 : la dernière passe (saisie collée, clic sur une suggestion, couleurs) ✅
+
+**Faite le 7 décembre 2026**, en une PR. Une dernière passe sur le code, limitée à ce qui change quelque chose pour
+le joueur : deux défauts, et trois points de la liste « Plus tard » de la phase 20. Les leçons sont dans
+[lecons.md](lecons.md#phase-21--la-dernière-passe). 524 tests (513 avant).
+
+### 21.1 Un nom collé depuis une page web
+
+- **Le défaut** : `RegionFr.simplifier` n'enlevait que les espaces et la ponctuation ASCII (`\s`, `\p{Punct}`), plus
+  l'apostrophe ’. Un nom collé depuis une page web ou un traitement de texte, avec une espace insécable
+  (« Grand Est »), un tiret insécable ou demi-cadratin (« Hauts‑de‑France ») ou une apostrophe ‘ ou ʼ, n'était
+  pas reconnu. Même chose pour un numéro de département suivi d'une espace insécable (`Departement.numero` : `strip`
+  ne la connaît pas).
+- **La correction** : `[\s\p{Z}]` pour les espaces, `[\p{Punct}\p{P}ʼ]` pour la ponctuation (toute la ponctuation
+  Unicode, tirets et apostrophes compris ; ʼ est une « lettre » pour Unicode). Les mêmes caractères séparent les mots
+  des suggestions (`RegionFr.MOTS`).
+- **Les tests** : six cas de plus dans `RegionFrTest.simplifier`, deux dans `DepartementTest.chercher`.
+
+### 21.2 Un clic sur une suggestion qui se perdait
+
+- **Le défaut** : la liste des suggestions écoutait `mouseClicked`, qui n'arrive pas si la souris bouge d'un pixel
+  entre l'appui et le relâchement. Le clic semblait perdu : le défaut déjà corrigé sur la carte du bonus (phase 9).
+- **La correction** : `mousePressed`.
+- **Les tests** : `AutocompletionTest.choisirALaSouris` n'envoie que l'appui ; il échoue sur l'ancien code.
+
+### 21.3 Les couleurs mesurées
+
+- **La pastille de la bonne réponse** : le texte foncé des autres pastilles, aussi sur le vert (4,83:1 ; le blanc ne
+  faisait que 3,37:1). Le vert, partagé avec la carte de fin, ne change pas.
+- **Les barres des statistiques** : le gris de Wordle (#787C7E) sous un nombre blanc ne faisait que 4,21:1 ; #6E7275
+  fait 4,85:1.
+- **Les bords des départements** : 1,88:1 sur leur fond en clair, 2,41:1 en sombre. Ils passent à 3,07:1 (#5A7389) et
+  3,10:1 (#A9BDD3) : deux départements voisins de la même couleur se séparent nettement.
+- **Les tests** : `CaseProximiteTest.contraste` (4,5:1 sur le vert), `FenetreStatistiquesTest.grisDesBarres`,
+  `CarteDepartementsTest.palettes` (les bords).
+
+### 21.4 Les ratés rayés, pour qui confond le vert et le rouge
+
+- **Le défaut** : sur la carte du bonus, trouvé et raté ne se distinguaient que par la couleur, un vert et un rouge de
+  presque la même luminance (1,54:1). Un joueur daltonien (environ un homme sur douze) les confond.
+- **La correction** : des rayures en biais, d'un rouge plus foncé (#9E2A2A), sur les départements ratés
+  (`CarteDepartements.hachurer`). Espacées en pixels, sur la forme déjà transformée : le même motif à toutes les
+  échelles, dans l'encart de Paris comme sur la carte. « Comment jouer » le dit : « rouge rayé : raté ».
+- **Les tests** : `CarteDepartementsTest.ratesRayes` dessine la carte en mémoire : la couleur des rayures est sous le
+  département raté, pas sous le trouvé. Les deux thèmes vérifiés en images.
+
+### 21.5 Un texte
+
+- « Cliquez d'abord la carte » (le texte grisé de la saisie, pendant le bonus) devient « Cliquez d'abord **sur** la
+  carte ».
+
+### Revu, rien à changer
+
+La reconnaissance des noms et des numéros, les suggestions du bonus, le partage, les minuteries (minuit, résultats,
+partage) et les questions avant de perdre une partie : pas de défaut trouvé.
+
+### Plus tard, si on veut
+
+- **Les cartes et les lecteurs d'écran** (reporté de la phase 20) : `CarteFin` et `CarteDepartements` n'ont toujours
+  pas de contexte accessible. Pendant le bonus, la description ne doit pas nommer le département visé.
+- **Le cadre de l'image** et un message de deux lignes (reporté de la phase 20).
+- **La carte du bonus en sombre** : le fond des départements ne fait que 1,78:1 sur celui de la fenêtre. Les bords
+  (5,5:1 sur la fenêtre) dessinent maintenant le contour de la région ; à revoir seulement si un joueur s'en plaint.
+

@@ -2676,6 +2676,49 @@ transparentes, sinon la silhouette paraîtrait plus petite qu'à l'endroit une f
 
 ---
 
+## Phase 21 : la dernière passe
+
+### Unicode a plus d'une espace
+
+- **Pourquoi** : un nom collé depuis une page web n'était pas reconnu. Il portait une espace insécable ou un tiret
+  insécable, invisibles à l'écran, que `\s` et `\p{Punct}` ignorent : en Java, ces classes ne connaissent que l'ASCII.
+  `String.strip()` non plus ne retire pas l'espace insécable.
+- **Comment le faire** : les catégories Unicode. `\p{Z}` : toutes les espaces ; `\p{P}` : toute la ponctuation ;
+  `\p{Pd}` : tous les tirets. Pour un caractère qui n'est pas classé où on l'attend (ʼ, U+02BC, est une « lettre »),
+  l'ajouter à la main. Dans un test, `\u00A0` dans une chaîne Java donne le caractère lui-même.
+- **Comment le penser** : une saisie ne vient pas toujours du clavier. Penser au copier-coller, et tester avec les
+  caractères qu'on ne voit pas.
+
+### Un clic, c'est un appui et un relâchement au même endroit
+
+- **Pourquoi** : la liste des suggestions écoutait `mouseClicked`. Si la souris bouge d'un pixel entre l'appui et le
+  relâchement, Swing n'envoie pas de clic : le choix semblait perdu. La carte du bonus avait déjà eu ce défaut.
+- **Comment le faire** : `mousePressed` pour une liste ou une carte, où il n'y a rien à annuler en glissant hors de
+  l'élément. Le test n'envoie que l'appui : il échoue sur l'ancien code, ce qui prouve qu'il mesure le bon défaut.
+- **Comment le penser** : une correction faite à un endroit (phase 9) vaut d'être cherchée ailleurs. Un `grep` de
+  `mouseClicked` l'aurait trouvée.
+
+### Ne pas dire une chose par la couleur seule
+
+- **Pourquoi** : sur la carte du bonus, vert et rouge avaient presque la même luminance (1,54:1). Un daltonien les
+  confond.
+- **Comment le faire** : un second signal, qui ne dépend pas de la couleur : des rayures sur les ratés. Dessinées sur la
+  forme déjà transformée, dans un `clip`, pour que leur écart reste le même en pixels à toutes les échelles. Le test
+  dessine le composant dans une `BufferedImage` et lit les pixels.
+- **Comment le penser** : mesurer la luminance de deux couleurs qui doivent se distinguer. Si le rapport est faible,
+  la couleur ne suffit pas : ajouter une forme, un motif ou un mot.
+
+## Bilan de la Phase 21
+
+- **Une PR**, un point par commit, puis les docs.
+- **Nouveau pour le joueur** : un nom collé depuis une page web est reconnu ; un clic sur une suggestion n'est plus
+  perdu ; « 100 % » se lit sur la pastille verte ; les nombres des barres des statistiques et les bords des
+  départements se voient mieux ; les départements ratés sont rayés ; « Cliquez d'abord sur la carte ».
+- **524 tests** (513 avant) : six saisies collées, deux numéros, le clic sur une suggestion, les rayures, les bords,
+  le gris des barres. Vérifié en images : la carte du bonus et le tableau, dans les deux thèmes.
+
+---
+
 ## Aide-mémoire
 
 
