@@ -36,7 +36,7 @@ une forme (Path2D) remplie d'une couleur qui dit où l'on en est.
     bleu clair   pas encore répondu (plus foncé sous la souris, quand on peut cliquer) ; bleu sourd en thème sombre
     bleu foncé   le département à nommer (très clair en thème sombre) : celui que le joueur a choisi (mode CHOIX),
                  ou celui de la question (modes NOM et NUMERO)
-    vert, rouge  trouvé, raté
+    vert, rouge  trouvé, raté ; les ratés sont en plus rayés, pour qui confond le vert et le rouge
 En mode CARTE, le département cliqué à tort est entouré de rouge jusqu'à la réponse suivante.
 
 Les contours sont dans les unités de leur fichier : une transformation affine (AffineTransform : une mise à l'échelle
@@ -56,14 +56,19 @@ final class CarteDepartements extends JComponent {
     // les couleurs qui dépendent du thème : le fond des départements, leur survol, celui à nommer, et les bords. En
     // thème clair, celles des images du jeu (outils/generer_images.py). En thème sombre (phase 16), un bleu plus
     // sourd, qui n'éblouit pas sur la fenêtre sombre ; le département à nommer y est donc plus CLAIR que les autres, et
-    // non plus foncé : ce qui compte, c'est qu'il se détache
+    // non plus foncé : ce qui compte, c'est qu'il se détache. Les bords des départements font au moins 3:1 sur leur
+    // fond, le minimum d'un repère graphique : ils séparent deux départements voisins de la même couleur (avant la
+    // phase 21, 1,88:1 en clair et 2,41:1 en sombre, et les frontières se devinaient à peine)
     record Palette(Color fond, Color survol, Color demande, Color trait) {}
     static final Palette CLAIRE = new Palette(new Color(0xA2D1FB), new Color(0x6FB3F2), new Color(0x3A4BC4),
-            new Color(0x7F97AD));
+            new Color(0x5A7389));
     static final Palette SOMBRE = new Palette(new Color(0x3F6690), new Color(0x5A87B8), new Color(0xBFD4FF),
-            new Color(0x8FA7C0));
+            new Color(0xA9BDD3));
     static final Color TROUVE = new Color(0x5CB85C);
     static final Color RATE = new Color(0xE05252);
+    // les rayures des ratés (hachurer) : un rouge plus foncé, 2:1 sur le rouge, qui se voit sans dominer
+    static final Color RAYURES = new Color(0x9E2A2A);
+    private static final int ECART_RAYURES = 6;
     // l'anneau du focus du clavier, le même dans les deux thèmes : le trait foncé se voit sur les couleurs claires, le
     // blanc sur les foncées
     static final Color FOCUS_FONCE = new Color(0x1A1A1A);
@@ -328,6 +333,9 @@ final class CarteDepartements extends JComponent {
             Shape forme = transformation.createTransformedShape(entree.getValue());
             g2.setColor(couleur(entree.getKey()));
             g2.fill(forme);
+            if (rate(entree.getKey())) {
+                hachurer(g2, forme);
+            }
             g2.setColor(palette().trait());
             g2.draw(forme);
         }
@@ -348,6 +356,29 @@ final class CarteDepartements extends JComponent {
             g2.draw(forme);
             g2.setStroke(new BasicStroke(1f));
         }
+    }
+
+    // un département raté a une réponse fausse
+    private boolean rate(Departement departement) {
+        return bonus.tentative(departement).map(tentative -> !tentative.juste()).orElse(false);
+    }
+
+    // des rayures en biais sur un département raté. Le vert et le rouge ont presque la même luminance (1,54:1) : un
+    // joueur daltonien (une personne sur douze chez les hommes) les confond. Les rayures disent « raté » sans la
+    // couleur. Elles sont espacées en pixels, sur la forme déjà transformée : le même motif à toutes les échelles,
+    // dans l'encart comme sur la carte
+    private static void hachurer(Graphics2D g2, Shape forme) {
+        Shape avant = g2.getClip();
+        g2.clip(forme);
+        g2.setColor(RAYURES);
+        g2.setStroke(new BasicStroke(1.5f));
+        Rectangle cadre = forme.getBounds();
+        // des diagonales montantes, de la gauche du cadre jusqu'au-delà de sa droite : chacune traverse tout le cadre
+        for (int x = cadre.x - cadre.height; x < cadre.x + cadre.width; x += ECART_RAYURES) {
+            g2.drawLine(x, cadre.y + cadre.height, x + cadre.height, cadre.y);
+        }
+        g2.setClip(avant);
+        g2.setStroke(new BasicStroke(1f));
     }
 
     private void entourer(Graphics2D g2, AffineTransform transformation, Departement departement, Color couleur) {

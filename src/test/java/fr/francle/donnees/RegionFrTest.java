@@ -21,6 +21,14 @@ class RegionFrTest {
             "  ile de FRANCE          | iledefrance",
             "Provence-Alpes-Côte d'Azur | provencealpescotedazur",
             "La Réunion               | lareunion",
+            // collés d'une page web : espace insécable (U+00A0) ou fine (U+202F), tiret insécable (U+2011) ou
+            // demi-cadratin (U+2013), apostrophes ‘ et ʼ (U+02BC)
+            "Grand Est                | grandest",
+            "Grand Est                | grandest",
+            "Hauts‑de‑France         | hautsdefrance",
+            "Hauts–de–France         | hautsdefrance",
+            "Côte d‘Azur              | cotedazur",
+            "Côte dʼAzur              | cotedazur",
     })
     @DisplayName("simplifier ignore espaces, majuscules, ponctuation et accents")
     void simplifier(String saisie, String attendu) {

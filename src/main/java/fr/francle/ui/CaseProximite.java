@@ -22,10 +22,10 @@ pastille dans paintComponent, sous le texte que dessine le JLabel d'origine.
  */
 final class CaseProximite extends DefaultTableCellRenderer {
 
-    // un texte foncé, lisible sur tout le dégradé (du jaune pâle à l'orange foncé), dans les deux thèmes ; blanc sur
-    // le vert de la réponse
+    // un texte foncé, lisible sur toute la pastille, dans les deux thèmes : sur le dégradé (du jaune pâle à l'orange
+    // foncé) comme sur le vert de la réponse (4,83:1 ; le blanc n'y faisait que 3,37:1, trop peu pour un texte de
+    // cette taille)
     static final Color TEXTE = new Color(0x202020);
-    static final Color TEXTE_TROUVE = Color.WHITE;
     // la pastille laisse une marge autour d'elle dans la case
     private static final int MARGE_X = 10;
     private static final int MARGE_Y = 4;
@@ -56,7 +56,7 @@ final class CaseProximite extends DefaultTableCellRenderer {
         int ligneDuModele = table.convertRowIndexToModel(ligne);
         pastille = couleur(tableau, ligneDuModele).orElse(null);
         if (pastille != null) {
-            setForeground(tableau.trouve(ligneDuModele) ? TEXTE_TROUVE : TEXTE);
+            setForeground(TEXTE);
             setFont(getFont().deriveFont(Font.BOLD));
         }
         return this;

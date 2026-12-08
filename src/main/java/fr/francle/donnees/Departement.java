@@ -50,9 +50,10 @@ public record Departement(String code, String nom) {
     }
 
     // la saisie écrite comme un numéro de département : « 2a » -> « 2A », « 1 » -> « 01 » (les numéros à un chiffre
-    // s'écrivent avec un zéro devant). Une saisie qui n'a pas la forme d'un numéro est renvoyée telle quelle
+    // s'écrivent avec un zéro devant). Une saisie qui n'a pas la forme d'un numéro est renvoyée telle quelle. Sans
+    // aucune espace, même insécable (strip ne la connaît pas), comme RegionFr.simplifier
     public static String numero(String saisie) {
-        String numero = saisie.strip().toUpperCase();
+        String numero = saisie.replaceAll("[\\s\\p{Z}]", "").toUpperCase();
         return UN_CHIFFRE.matcher(numero).matches() ? "0" + numero : numero;
     }
 
