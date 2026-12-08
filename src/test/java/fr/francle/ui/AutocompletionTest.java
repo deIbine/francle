@@ -9,7 +9,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Rectangle;
+import java.awt.event.MouseEvent;
 import java.util.List;
+import javax.swing.JList;
 import javax.swing.JRootPane;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
@@ -70,6 +75,40 @@ class AutocompletionTest {
         assertEquals("Basse-Normandie", champ.getText());
         assertFalse(autocompletion.estOuverte(), "la liste se ferme, et ne se rouvre pas pour le texte écrit par le code");
         assertEquals(0, validations);
+    }
+
+    @Test
+    @DisplayName("Appuyer sur une suggestion la choisit, même sans « clic » complet (la souris a bougé)")
+    void choisirALaSouris() {
+        champ.setText("nor");
+        // la liste est dans le calque des popups de la racine (Autocompletion.ouvrir)
+        JList<?> liste = trouverListe(champ.getRootPane().getLayeredPane());
+        assertNotNull(liste);
+        liste.setSize(liste.getPreferredSize());
+        Rectangle ligne = liste.getCellBounds(1, 1);
+
+        // seulement l'appui : si la souris bouge avant le relâchement, Swing n'envoie jamais de MOUSE_CLICKED
+        liste.dispatchEvent(new MouseEvent(liste, MouseEvent.MOUSE_PRESSED, 0, 0,
+                ligne.x + 2, ligne.y + 2, 1, false, MouseEvent.BUTTON1));
+
+        assertEquals("Basse-Normandie", champ.getText());
+        assertFalse(autocompletion.estOuverte());
+        assertEquals(0, validations);
+    }
+
+    private static JList<?> trouverListe(Container conteneur) {
+        for (Component composant : conteneur.getComponents()) {
+            if (composant instanceof JList<?> liste) {
+                return liste;
+            }
+            if (composant instanceof Container enfant) {
+                JList<?> trouvee = trouverListe(enfant);
+                if (trouvee != null) {
+                    return trouvee;
+                }
+            }
+        }
+        return null;
     }
 
     @Test

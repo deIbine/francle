@@ -89,9 +89,11 @@ class Autocompletion {
             // changement de mise en forme, pas de texte : rien à faire
             @Override public void changedUpdate(DocumentEvent e) { }
         });
+        // mousePressed plutôt que mouseClicked, comme sur la carte du bonus : mouseClicked n'arrive pas si la souris a
+        // bougé d'un pixel entre l'appui et le relâchement, et le clic sur la suggestion semblait perdu
         liste.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent e) {
+            public void mousePressed(MouseEvent e) {
                 int ligne = liste.locationToIndex(e.getPoint());
                 if (ligne >= 0) {
                     choisir(modele.get(ligne));
